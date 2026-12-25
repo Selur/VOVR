@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "VOVR one-step diffusion video restoration and super-resolution for VapourSynth"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "vsvovr/upstream/LICENSE", "vsvovr/upstream/THIRD_PARTY_NOTICES.md", "vsvovr/upstream/licenses/*", "vsvovr/upstream_dinov2/LICENSE"]
 authors = [{ name = "Selur" }]
 keywords = ["VapourSynth", "VOVR", "super-resolution", "upscaling", "video restoration", "PyTorch"]
 classifiers = [

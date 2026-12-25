@@ -5,8 +5,9 @@ VapourSynth filter. VOVR is a video model: four frames share one latent and ever
 before it. NVIDIA CUDA only.
 
 The package wraps the released model ("VOVR-Fast") of VOVR. `vsvovr/upstream` holds the model code of VOVR (commit
-`c4120e3`): the DiT, the LoRA layers, the small encoder and decoder and the full VAE. One line differs from upstream:
-`tae_bi/tae_bi_lr.py` imports its sibling module relatively. The DINOv2 model code (`facebookresearch/dinov2`, commit
+`cd6650b`, MIT): the DiT, the LoRA layers, the small encoder and decoder and the full VAE. One line differs from upstream:
+`tae_bi/tae_bi_lr.py` imports its sibling module relatively. Parts of that code come from other projects and keep
+their licences (Wan and Diffusers: Apache-2.0, TAEHV: MIT), see `vsvovr/upstream/THIRD_PARTY_NOTICES.md`. The DINOv2 model code (`facebookresearch/dinov2`, commit
 `7764ea0`, Apache-2.0) is included in `vsvovr/upstream_dinov2` (layers and the vision transformer, unmodified).
 
 ## Usage
@@ -88,3 +89,9 @@ Generated detail is not faithful to the original and must not be treated as evid
 - The models stay loaded for the lifetime of the process, one set per model folder, device and decoder. One stream is
   restored at a time in the process, on one worker thread.
 - Without `debug`, stdout and stderr of the model code are discarded.
+
+## Licence
+
+MIT, see `LICENSE`. The model code of VOVR is MIT (`vsvovr/upstream/LICENSE`) with third-party parts under their own
+licences (`vsvovr/upstream/THIRD_PARTY_NOTICES.md`, `vsvovr/upstream/licenses`); DINOv2 is Apache-2.0
+(`vsvovr/upstream_dinov2/LICENSE`). The weights of VOVR are MIT, also as converted copies.
