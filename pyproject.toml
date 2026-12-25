@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vsvovr"
+version = "0.1.0"
+description = "VOVR one-step diffusion video restoration and super-resolution for VapourSynth"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Selur" }]
+keywords = ["VapourSynth", "VOVR", "super-resolution", "upscaling", "video restoration", "PyTorch"]
+classifiers = [
+  "Environment :: GPU :: NVIDIA CUDA",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = [
+  "diffusers>=0.35",
+  "huggingface_hub",
+  "numpy",
+  "opencv-python",
+  "safetensors",
+  "timm",
+  "torch>=2.5",
+  "VapourSynth>=66",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["vsvovr"]
+exclude = ["vsvovr/models/*"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["vsvovr/models/*"]
