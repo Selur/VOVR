@@ -33,7 +33,32 @@ clip.set_output()
   per channel, `"off"` keeps the colors of the model.
 - `seed` selects the noise; the same seed gives the same output.
 
-All parameters are described in the docstring of `vovr()`.
+## Parameters
+
+`vsvovr.vovr(clip, resolution=None, scale=2.0, decoder="lrdec", seed=0, color_match="wavelet", block_size=48, warmup=8,
+lookahead=8, device_index=0, model_dir=None, auto_download=False, cache_blocks=2, scene_split=True, debug=False)`
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `clip` | | progressive RGB clip, 8 to 16 bit integer, RGBH or RGBS; the output has the same format |
+| `resolution` | `None` | short side of the output in pixels; without it `scale` times the short side of the input |
+| `scale` | `2.0` | used when `resolution` is not given; 1 restores without upscaling |
+| `decoder` | `"lrdec"` | `"lrdec"` (small, also sees the input, fast) or `"fc"` (full VAE decoder: more fine detail, about a third of the speed) |
+| `seed` | `0` | seed of the noise; the same seed gives the same output |
+| `color_match` | `"wavelet"` | `"wavelet"`, `"adain"` or `"off"` |
+| `block_size` | `48` | frames restored and cached together, a multiple of 8; asking for one frame computes its whole block |
+| `warmup` | `8` | source frames before a block that the stream sees first (dropped from the result), a multiple of 8 |
+| `lookahead` | `8` | source frames after a block that the stream sees as well (dropped from the result) |
+| `device_index` | `0` | CUDA device |
+| `model_dir` | `None` | folder with the model files; default `vsvovr/models` inside the package |
+| `auto_download` | `False` | download missing model files on first use |
+| `cache_blocks` | `2` | finished blocks kept in system memory |
+| `scene_split` | `True` | start a new stream at frames marked as scene changes (see Blocks) |
+| `debug` | `False` | print timings and the upstream output to stderr |
+
+A larger `block_size` lowers the share of the extra `warmup` and `lookahead` frames (a third at 48/8/8) at the price of a
+longer wait for the first frame of a block and more system memory. Less `warmup` or `lookahead` is faster, but
+neighbouring blocks agree less well where they meet.
 
 ## Blocks
 
