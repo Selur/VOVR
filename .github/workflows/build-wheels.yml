@@ -1,0 +1,62 @@
+name: Build wheel
+
+on:
+  push:
+    branches: [master, main]
+    tags: ['v*']
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Wheel (pure Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build wheel
+        run: |
+          python -m pip install build
+          python -m build --wheel --outdir wheelhouse
+          ls wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python - <<'EOF'
+          import glob
+          import zipfile
+
+          names = zipfile.ZipFile(glob.glob("wheelhouse/*.whl")[0]).namelist()
+          assert "vsvovr/engine.py" in names, "package missing"
+          assert any(n.endswith("licenses/vsvovr/upstream/THIRD_PARTY_NOTICES.md") for n in names), "third-party notices missing"
+          assert not any(n.startswith("vsvovr/models/") for n in names), "model files in the wheel"
+          print(len(names), "files")
+          EOF
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheel
+          path: wheelhouse/*.whl
+
+  release:
+    name: GitHub release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheel
+          path: dist
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*.whl
+          generate_release_notes: true
